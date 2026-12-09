@@ -214,8 +214,8 @@ Integrate `catrace/stream` into production telemetry pipelines alongside absorpt
 ### 4. Evaluate Hybrid Skill Structuring
 Avoid pure prose ($\alpha = 0.05$) and hyper-rigid script-only architectures. The analytical prototype proposes $\alpha \approx 0.80$ as a candidate region for further empirical evaluation—a model-scenario result rather than a universal operating optimum.
 
-### 5. Standardize Boundary Telemetry Formats
-Adopt standard JSONL event schemas compatible with `catrace/stream` (`type`, `event`, `status`, `data`) across agent runtimes to enable low-overhead integration with stochastic telemetry engines.
+### 5. Translate Native Telemetry via Thin Boundary Adapters
+Do not force heterogeneous agent runtimes (OTel, LangGraph, NAMS Redis, BenchFlow ACP) onto a single wire schema. Instead, place thin **boundary adapters** at the ingestion edge that translate native runtime logs into `catrace/stream.Event` (`type`, `event`, `status`, `data`) for low-overhead integration with stochastic telemetry engines.
 
 ---
 
