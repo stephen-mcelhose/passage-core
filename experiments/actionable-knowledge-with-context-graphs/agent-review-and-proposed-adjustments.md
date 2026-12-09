@@ -1,6 +1,14 @@
 # Agent Review and Proposed Adjustments: Mathematical Telemetry and Structural Governance of Autonomous Agent Workflows
 
+> **Evidence Status**
+> - **Published empirical baseline:** AIP/SkillsBench results reported by Blumenfeld, Z., & Webber, J., *AIP: A Graph Representation for Learning and Governing Agent Skills* ([arXiv:2606.04781](https://arxiv.org/pdf/2606.04781)).
+> - **Reproducible analytical & synthetic prototypes:** Scripts in `scripts/` (`markov_policy_simulator.py`, `matrix_transformation_pipeline.py`, `batch_streaming_digital_twin_simulation.py`, `test_memory_protected_streaming.py`, `catrace_mfpt_analysis.py`, `catrace_aip_analysis.go`).
+> - **Mathematical guarantees:** Properties of the discrete-time Markov trace operator (`catrace.Kernel.Trace`) under its partition and transience assumptions.
+> - **Research hypotheses:** Operational thresholds and production guidelines in §9 requiring live-runtime calibration.
+
 ## 1. Executive Overview and Systems Framing
+
+The Markov model evaluated here is intended as a tractable analytical abstraction for governance and policy exploration, not as a literal claim that autonomous agent trajectories are intrinsically memoryless.
 
 As autonomous agent networks transition from experimental prototypes to mission-critical infrastructure, existing methods for evaluating performance face a fundamental dilemma. Traditional benchmark evaluations rely on empirical, execution-based trial runs inside sandboxed environments. While empirical trials provide ground-truth verification of task capability, they are token-heavy, time-intensive, and computationally expensive. More critically, empirical trials treat the agent as an opaque black box, offering little insight into the structural stability, loop risk, or underlying predictability of the agent's procedural workflows.
 
@@ -49,7 +57,7 @@ Evaluating AIP skill compilation against human-curated prose instructions across
 
 Across the overall 27-task benchmark suite, compiling human prose into structured execution graphs increased the mean task reward from 0.599 to 0.705 ($\Delta = +0.106$). A Wilcoxon signed-rank test confirms that this reward uplift is statistically significant ($p = 0.0107$). Head-to-head comparison shows AIP winning on 12 tasks, tying on 13 tasks, and losing on 2 tasks.
 
-The performance gains are most pronounced in **prose-only** tasks—where instructions were originally delivered as loose text briefs. On these tasks, AIP compilation increased task rewards by +0.111 while cutting mean wall-clock execution time by 190.1 seconds per trial run. By converting unformatted instructions into pre-compiled scripts, the model avoids re-interpreting procedural rules and generating redundant code during execution cycles.
+The performance gains are most pronounced in **prose-only** tasks—where instructions were originally delivered as loose text briefs. In the paper's prose-only subgroup (Blumenfeld & Webber, arXiv:2606.04781), AIP compilation increased mean task reward by +0.111 and was associated with a mean wall-clock reduction of 190.1 seconds per trial; note that timing comparisons are **descriptive** ($p = 0.2691$ aggregate) and should not be read as a statistically established aggregate speed effect. By converting unformatted instructions into pre-compiled scripts, the model avoids re-interpreting procedural rules and generating redundant code during execution cycles.
 
 ---
 
@@ -91,11 +99,11 @@ $$B = N R = (I - Q)^{-1} R$$
 
 ### Transition Entropy Rate
 
-To quantify the predictability and governance of an agent's execution policy, `catrace` computes the entropy rate $H$ over the transition kernel:
+To quantify policy branching uncertainty on ergodic/recurrent chains, `catrace` computes the stationary entropy rate (`catrace.Kernel.EntropyRate(2)`):
 
 $$H(P) = -\sum_{i} \pi_i \sum_{j} P_{ij} \log_2 P_{ij}$$
 
-where $\pi$ is the stationary distribution vector satisfying $\pi P = \pi$. A lower entropy rate indicates a more tightly governed, deterministic action space.
+where $\pi$ is the stationary distribution vector satisfying $\pi P = \pi$. On absorbing chains, $\pi$ concentrates on the absorbing states so $H(P) = 0$; transient uncertainty is therefore assessed via branching entropy over transient rows (e.g. `scripts/markov_policy_simulator.py`). Lower transition uncertainty can indicate a more constrained action policy, but it is not inherently desirable: a deterministic loop, brittle workflow, or consistently failing trajectory can also have low entropy. Entropy should therefore be interpreted alongside absorption probabilities, MFPT, loop frequency, and task-quality outcomes.
 
 ---
 
@@ -103,31 +111,32 @@ where $\pi$ is the stationary distribution vector satisfying $\pi P = \pi$. A lo
 
 A primary challenge in modeling multi-agent networks or complex software pipelines is state-space explosion. Tracking every intermediate LLM reasoning turn, tool parameter, and sub-agent query produces unmanageable state matrices.
 
-`catrace` solves this through the **Trace Chain construction**, which uses Schur complements to mathematically project internal state complexity down to observable boundary transitions.
+`catrace` (`github.com/stephen-mcelhose/catrace`, `(*Kernel).Trace`) solves this through the **Trace Chain construction**, which uses Schur complements on a **discrete-time row-stochastic transition kernel** $P$ (not a continuous-time rate generator) to project internal state complexity down to observable boundary transitions.
 
 ### Block Matrix Decomposition
 
 We partition the system states into two subsets:
 * **Boundary States ($S$):** Observable, high-level milestone states (e.g., `Start`, `Quality_Gate`, `Pass`).
-* **Internal States ($B$):** Hidden, micro-execution states (e.g., raw tool calls, sub-agent exchanges, vector retrievals).
+* **Internal States ($B$):** Hidden, micro-execution states (e.g., raw tool calls, sub-agent exchanges, vector retrievals), assumed strictly **transient** relative to $S$ so $(I - P_{BB})$ is nonsingular.
 
-The complete transition rate kernel $L$ is decomposed into four block matrices:
+The complete discrete-time transition kernel $P$ is decomposed into four block matrices:
 
-$$L = \begin{pmatrix} L_{SS} & L_{SB} \\ L_{BS} & L_{BB} \end{pmatrix}$$
+$$P = \begin{pmatrix} P_{SS} & P_{SB} \\ P_{BS} & P_{BB} \end{pmatrix}$$
 
-where $L_{SS}$ represents direct transitions between boundary states, $L_{SB}$ represents transitions entering internal states from the boundary, $L_{BS}$ represents transitions exiting internal states back to the boundary, and $L_{BB}$ represents internal state transitions.
+where $P_{SS}$ represents direct transitions between boundary states, $P_{SB}$ represents transitions entering internal states from the boundary, $P_{BS}$ represents transitions exiting internal states back to the boundary, and $P_{BB}$ represents internal state transitions.
 
-### The Trace Chain Operator $\text{Tr}(L)$
+### The Trace Chain Operator $P_S = \text{Tr}(P)$
 
-The effective transition operator over only the boundary states $S$, denoted as $\text{Tr}(L)$, is defined as:
+The induced trace kernel over only the boundary states $S$ is defined as:
 
-$$\text{Tr}(L) = L_{SS} + L_{SB} (I - L_{BB})^{-1} L_{BS}$$
+$$P_S = \text{Tr}(P) = P_{SS} + P_{SB} (I - P_{BB})^{-1} P_{BS}$$
 
-### Mathematical Significance of the Trace Collapse
+### Exact Boundary Preservation Under Trace Reduction
 
-1. **Path Integration:** The matrix term $(I - L_{BB})^{-1}$ is the internal fundamental matrix. It analytically sums over all possible infinite loop paths and intermediate trajectories within the internal states $B$.
-2. **Boundary Equivalence:** The collapsed matrix $\text{Tr}(L)$ preserves the exact absorption probabilities and expected boundary passage times of the full system while reducing matrix dimensionality from $(|S| + |B|)$ down to $|S|$.
-3. **Modular Composition:** In multi-agent networks, complex sub-agent subroutines can be pre-computed via $\text{Tr}(L)$ and plugged into macro-system models as single boundary transition nodes.
+Given a valid boundary/internal partition and a transient eliminated block $B$, the trace transformation analytically sums all internal excursions and preserves the defined boundary transition and hitting behavior exactly:
+1. **Path Integration:** The matrix term $(I - P_{BB})^{-1}$ is the internal fundamental matrix. It analytically sums over all possible finite excursion paths within $B$ before returning to $S$.
+2. **Boundary Equivalence (and Dwell-Time Distinction):** The trace kernel $P_S$ preserves **exact boundary transition probabilities, terminal absorption probabilities, and the embedded boundary jump chain** while reducing dimensionality from $(|S| + |B|)$ to $|S|$. Note that full-chain step MFPT requires weighting each boundary transition by its expected internal excursion dwell time ($\mathbf{1} + P_{SB}(I - P_{BB})^{-1}\mathbf{1}$), because $P_S$ collapses multi-step internal excursions into single boundary jumps.
+3. **Modular Composition & Implementation Verification:** Complex sub-agent subroutines can be pre-computed via `Kernel.Trace` and composed into macro-system models; `scripts/matrix_transformation_pipeline.py` provides a runnable implementation check of this operator.
 
 ---
 
@@ -160,19 +169,19 @@ Rather than collapsing all retry attempts into a single state $S_1$, we expand t
 * $S_1^{(2)}$: `Execution Loop (Attempt 2)`
 * $S_1^{(3)}$: `Execution Loop (Attempt 3)`
 
-Each tier carries its own transition probability matrix where failure probabilities scale non-linearly with attempt depth:
+Each tier carries its own transition probabilities where success probability decays geometrically with attempt depth $k \ge 1$ (a proposed model family; `scripts/matrix_transformation_pipeline.py` §3 implements a concrete 3-tier numeric instance):
 
-$$P(\text{Fail} \mid S_1^{(k)}) = 1 - (1 - \delta)^{k-1} P_0$$
+$$P(\text{Pass} \mid S_1^{(k)}) = (1 - \delta)^{k-1} P_0, \qquad P(\text{Fail} \mid S_1^{(k)}) + P(\text{Retry} \mid S_1^{(k)}) = 1 - P(\text{Pass} \mid S_1^{(k)})$$
 
-where $\delta \in (0, 1)$ represents the context decay rate factor. Because transitions only flow forward ($S_1^{(1)} \to S_1^{(2)} \to S_1^{(3)}$), the expanded model captures context rot and history dependence perfectly while maintaining strict Markovian properties at each tier.
+where $P_0 \in (0, 1]$ is the baseline Attempt-1 pass probability, $\delta \in (0, 1)$ is the per-attempt context decay factor, and the final tier $k = K$ sets $P(\text{Retry} \mid S_1^{(K)}) = 0$ so rows remain normalized and sum to 1. Because transitions only flow forward ($S_1^{(1)} \to S_1^{(2)} \to S_1^{(3)}$), the expanded model captures context rot and enforces a hard retry cap while preserving Markovian structure at each tier.
 
 ### Remediation B: Non-Stationary Kernel Scaling
 
-Alternatively, the exit rate vector $L_{BS}$ inside the trace operator is parameterized as a function of cumulative step count $t$:
+Alternatively, the internal-to-boundary exit block $P_{BS}$ inside the trace operator can be parameterized as a function of cumulative step count $t$:
 
-$$L_{BS}(t) = L_{BS}^{(0)} \cdot e^{-\lambda t}$$
+$$P_{BS}(t) = P_{BS}^{(0)} \cdot e^{-\lambda t}$$
 
-where $\lambda$ governs the rate of context window decay. This formulation allows the trace operator $\text{Tr}(L(t))$ to dynamically adjust boundary transition probabilities as step count increases.
+where $\lambda > 0$ governs context decay, **paired with row-renormalization of $P_{BB}(t)$** (or routing the remaining probability mass to an explicit absorbing `Fail`/`Timeout` boundary state) so every row of $P(t)$ remains row-stochastic ($\sum_j P_{ij}(t) = 1$) before computing $\text{Tr}(P(t))$.
 
 ---
 
@@ -189,21 +198,32 @@ To evaluate real-time agent governance, we implemented a four-stage batch stream
 
 ---
 
-## 9. Proposed Systems Adjustments & Production Guidelines
+## 9. Proposed Systems Adjustments & Testable Production Hypotheses
 
-Based on our empirical analysis and mathematical modeling, we propose five concrete engineering adjustments for building reliable autonomous agent networks:
+Based on our empirical review and analytical prototypes, we propose five concrete engineering hypotheses for empirical validation in production agent networks:
 
 ### 1. Implement Tiered Retries with Context Flushing
-Do not allow unstructured retry loops within the same context window. After two failed Quality Gate checks ($K=2$), enforce a **Context Flush** operation—resetting the prompt window and passing only the structured error signature into attempt tier $S_1^{(3)}$.
+Avoid unstructured retry loops within the same context window. As an initial policy hypothesis, enforce a **Context Flush** after two failed Quality Gate checks ($K=2$)—resetting the prompt window and passing only the structured error signature into attempt tier $S_1^{(3)}$.
 
-### 2. Set Optimal Retry Caps Using MFPT Boundaries
-Use offline fundamental matrix calculations ($N = (I - Q)^{-1}$) to set strict retry caps. Empirical parameter sweeps show that setting retry budgets above $K=4$ yields diminishing return on pass rates ($+0.4\%$) while increasing step variance and token consumption by over $18\%$.
+### 2. Calibrate Retry Caps Using Tiered MFPT Models
+Use offline fundamental matrix calculations ($N = (I - Q)^{-1}$) with explicit retry-tier states to evaluate candidate retry caps before live trials. Candidate caps (such as $K=4$) should be calibrated against live cost/reward curves rather than treated as universal optima.
 
-### 3. Deploy Continuous Entropy Monitoring
-Integrate `catrace/stream` into production telemetry pipelines. Track the transition entropy rate $H(P)$. An entropy rate increase exceeding $0.25 \text{ bits}$ indicates procedure drift or tool API instability, serving as an automated trigger for developer intervention before catastrophic task failures occur.
+### 3. Deploy Continuous Entropy & Drift Monitoring
+Integrate `catrace/stream` into production telemetry pipelines alongside absorption and MFPT metrics. A `0.25-bit` entropy shift is proposed as an initial alerting threshold hypothesis and should be calibrated against observed incident or degradation labels (remembering that low entropy can also signal deterministic loops or consistent failure).
 
-### 4. Enforce Hybrid Skill Structuring
-Avoid pure prose ($\alpha = 0.05$) and hyper-rigid script-only architectures. Target an optimal scripting ratio of $\alpha \approx 0.80$, where repetitive data processing steps are hardcoded into Python scripts and high-level reasoning turns remain governed by schema-validated LLM prompts.
+### 4. Evaluate Hybrid Skill Structuring
+Avoid pure prose ($\alpha = 0.05$) and hyper-rigid script-only architectures. The analytical prototype proposes $\alpha \approx 0.80$ as a candidate region for further empirical evaluation—a model-scenario result rather than a universal operating optimum.
 
-### 5. Standardize Boundary Telemetry Formats
-Adopt standard JSONL transition schemas across agent runtimes to enable zero-overhead integration with mathematical telemetry engines, bridging the gap between empirical execution logs and formal stochastic governance.
+### 5. Translate Native Telemetry via Thin Boundary Adapters
+Do not force heterogeneous agent runtimes (OTel, LangGraph, NAMS Redis, BenchFlow ACP) onto a single wire schema. Instead, place thin **boundary adapters** at the ingestion edge that translate native runtime logs into `catrace/stream.Event` (`type`, `event`, `status`, `data`) for low-overhead integration with stochastic telemetry engines.
+
+---
+
+## 10. Reproduction & Associated Scripts
+
+- `scripts/markov_policy_simulator.py` — 5-scenario sensitivity sweep (`uv run --with numpy --with pandas python3 scripts/markov_policy_simulator.py`)
+- `scripts/matrix_transformation_pipeline.py` — Schur `Tr(P)` & tiered context-decay demo (`uv run --with numpy --with pandas python3 scripts/matrix_transformation_pipeline.py`)
+- `scripts/batch_streaming_digital_twin_simulation.py` — 150-trial catchment benchmark (`uv run --with numpy python3 scripts/batch_streaming_digital_twin_simulation.py`, seed 42)
+- `scripts/test_memory_protected_streaming.py` — 100-trial streaming promotion test (`uv run --with numpy --with pandas python3 scripts/test_memory_protected_streaming.py`, seed 42)
+- `scripts/catrace_mfpt_analysis.py` — AIP cohort fundamental matrix (`uv run --with numpy python3 scripts/catrace_mfpt_analysis.py`)
+- `scripts/catrace_aip_analysis.go` — Go `catrace` companion (requires `github.com/stephen-mcelhose/catrace` & `gonum.org/v1/gonum/mat`)
