@@ -1,0 +1,25 @@
+name: Feature or Experiment Proposal
+description: Propose a new capability, architecture change, or empirical experiment
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Motivation
+      description: What problem does this solve or what hypothesis does it test?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Design
+      description: Outline the approach, math/operators, or experimental setup.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance Criteria
+      description: How will we verify success (metrics, tests, invariants)?
+    validations:
+      required: false
