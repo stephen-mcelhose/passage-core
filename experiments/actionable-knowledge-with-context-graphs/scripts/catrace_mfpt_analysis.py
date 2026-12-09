@@ -66,13 +66,14 @@ def main():
     print("   CATRACE MARKOV CHAIN & MFPT ANALYSIS ON AIP BENCHMARK DATA  ")
     print("================================================================")
 
-    # 1. Benchmark Empirical Parameters (135 trials)
-    # Human Baseline: 27.7 avg tool calls, 58.5% pass, 31.9% fail, 9.6% timeout
+    # 1. Benchmark Empirical Parameters (135 trials; arXiv:2606.04781)
+    # Note: 79/135 (58.5%) and 95/135 (70.4%) are non-zero reward rates (reward > 0, incl. partial credit);
+    # the paper's strict pass rate (reward == 1.0) is 72/135 (53.3%) Human vs 91/135 (67.4%) AIP.
     human_model = compute_catrace_mfpt(
         p_exit=1.0/27.7, pass_rate=79/135, fail_rate=43/135, timeout_rate=13/135, label="Human Prose Baseline"
     )
 
-    # AIP Graph Format: 25.6 avg tool calls, 70.4% pass, 21.5% fail, 8.1% timeout
+    # AIP Graph Format: 25.6 avg tool calls, 70.4% non-zero reward, 21.5% fail, 8.1% timeout
     aip_model = compute_catrace_mfpt(
         p_exit=1.0/25.6, pass_rate=95/135, fail_rate=29/135, timeout_rate=11/135, label="AIP Compiled Skill Graph"
     )

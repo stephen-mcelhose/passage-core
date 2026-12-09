@@ -27,9 +27,10 @@ Compiling human-curated prose instructions into schema-validated, executable ski
 | :--- | :---: | :---: | :---: | :---: |
 | **Mean Task Reward** | **0.599** | **0.705** | **+0.106** | **$p = 0.0107$** (Wilcoxon signed-rank, Statistically Significant) |
 | **24-Task Cohort Reward** | 0.567 | 0.668 | +0.101 | $p = 0.0190$ (Wilcoxon signed-rank, Statistically Significant) |
-| **Pass Rate** | 58.5% (79/135) | **70.4% (95/135)** | **+11.9%** | — *(verify against paper's 53.3% / 67.4% headline pass-rate definition)* |
-| **Fail Rate** | 31.9% (43/135) | **21.5% (29/135)** | **-10.4%** | — |
-| **Timeout Rate** | 9.6% (13/135) | **8.1% (11/135)** | **-1.5%** | — |
+| **Strict Pass Rate (reward = 1.0)** | 53.3% (72/135) | **67.4% (91/135)** | **+14.1 pp** | — *(Paper headline pass rate)* |
+| **Non-Zero Reward Rate (reward > 0)** | 58.5% (79/135) | **70.4% (95/135)** | **+11.9 pp** | — *(Includes partial credit; used in 6-state model below)* |
+| **Zero-Reward Fail Rate (excl. timeouts)** | 31.9% (43/135) | **21.5% (29/135)** | **-10.4 pp** | — |
+| **Timeout Rate** | 9.6% (13/135) | **8.1% (11/135)** | **-1.5 pp** | — *(Derived from per-task timeout counts; scored as reward 0 in paper)* |
 | **Head-to-Head Record** | — | **12 Wins / 13 Ties / 2 Losses** | — | — |
 | **Mean Wall-Clock Time** | 584.9s | **509.7s** | **-75.1s** | $p = 0.2691$ (Descriptive speedup) |
 | **Mean Tool Calls** | 27.7 | **25.6** | **-2.1 calls** | — |
