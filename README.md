@@ -2,6 +2,8 @@
 
 Neuro-symbolic hub-and-spoke graph architecture optimizing Mean First-Passage Time (MFPT) via Markov trace-chain operators.
 
+> **Lineage:** Inspired by and built as the next step from [stephen-mcelhose/markov-oracle](https://github.com/stephen-mcelhose/markov-oracle), a Relate by Neo4j Hackathon project that demonstrated **-38.5% MFPT** via offline trace-guided topological optimization over embedded RelateDB (`.rl`) single-file graphs. `passage-core` generalizes that prototype into a reusable, domain-agnostic engine adding formal trace-chain compression ($P_S$), fundamental dwell matrices ($N$), algebraic trap detection, stochastic excursion filtering, and online drift-triggered evolution.
+
 ## Overview
 
 `passage-core` pairs a compact **symbolic backbone (hubs)** with peripheral **neural embeddings (spokes)** so autonomous agents route globally across governed symbolic states while integrating out hidden neural excursions via the Markov trace operator:
@@ -16,6 +18,7 @@ Key properties:
 
 ## Documentation
 
+- [Implementation Plan](docs/plans/implementation-plan.md)
 - [Paper: Optimizing MFPT in Neuro-Symbolic Systems via Trace-Chain Topologies](docs/paper/optimizing-mfpt-in-ns-via-trace-chain-topologies.md)
 - [Reference Architecture](docs/research/project-initialization/mfpt_neuro_symbolic_architecture.md)
 - [Neuro-Symbolic Glossary](docs/research/project-initialization/neuro_symbolic_glossary.md)
