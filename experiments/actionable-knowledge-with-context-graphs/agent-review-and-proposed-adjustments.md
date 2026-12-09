@@ -1,7 +1,7 @@
 # Agent Review and Proposed Adjustments: Mathematical Telemetry and Structural Governance of Autonomous Agent Workflows
 
 > **Evidence Status**
-> - **Published empirical baseline:** AIP/SkillsBench results reported by Blumenfeld, Z., & Webber, J., *AIP: A Graph Representation for Learning and Governing Agent Skills* (arXiv:2606.04781).
+> - **Published empirical baseline:** AIP/SkillsBench results reported by Blumenfeld, Z., & Webber, J., *AIP: A Graph Representation for Learning and Governing Agent Skills* ([arXiv:2606.04781](https://arxiv.org/pdf/2606.04781)).
 > - **Reproducible analytical & synthetic prototypes:** Scripts in `scripts/` (`markov_policy_simulator.py`, `matrix_transformation_pipeline.py`, `batch_streaming_digital_twin_simulation.py`, `test_memory_protected_streaming.py`, `catrace_mfpt_analysis.py`, `catrace_aip_analysis.go`).
 > - **Mathematical guarantees:** Properties of the discrete-time Markov trace operator (`catrace.Kernel.Trace`) under its partition and transience assumptions.
 > - **Research hypotheses:** Operational thresholds and production guidelines in §9 requiring live-runtime calibration.

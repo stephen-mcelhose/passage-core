@@ -1,5 +1,7 @@
 # Actionable Knowledge with Context Graphs — Experiment Index
 
+**Primary Reference:** Blumenfeld, Z., & Webber, J. *AIP: A Graph Representation for Learning and Governing Agent Skills.* [arXiv:2606.04781 (PDF)](https://arxiv.org/pdf/2606.04781)
+
 | Concept | Type | Description |
 | ------- | ---- | ----------- |
 | [AIP & `catrace` Empirical Analysis](./aip_catrace_benchmark_results.md) | report | SkillsBench empirical baseline (27 tasks / 135 trials) paired with 6-state fundamental matrix $N=(I-Q)^{-1}$ MFPT analysis. |

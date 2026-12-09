@@ -1,7 +1,7 @@
 # Digital Twin Experimental Setup: Agent Skill Optimization via Markov Chains & Live Log Streaming
 
 **Date:** December 8, 2026  
-**Sources & Frameworks:** Blumenfeld, Z., & Webber, J. *AIP: A Graph Representation for Learning and Governing Agent Skills* (arXiv:2606.04781) & `catrace` (`github.com/stephen-mcelhose/catrace`, `stream` + Markov Analysis)  
+**Sources & Frameworks:** Blumenfeld, Z., & Webber, J. *AIP: A Graph Representation for Learning and Governing Agent Skills* ([arXiv:2606.04781](https://arxiv.org/pdf/2606.04781)) & `catrace` (`github.com/stephen-mcelhose/catrace`, `stream` + Markov Analysis)  
 **Document Purpose:** Specification of the analytical and streaming Digital Twin architecture for exploring and monitoring autonomous agent skill graph execution.
 
 > **Evidence Status**

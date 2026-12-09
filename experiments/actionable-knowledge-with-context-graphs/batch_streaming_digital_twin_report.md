@@ -1,7 +1,7 @@
 # 150-Trial Digital Twin Prototype Simulation: Batch Streaming Telemetry, Memory-Protected Trace Transforms, and Absorbing Markov Analytics
 
 **Date:** December 8, 2026  
-**Sources & Frameworks:** Blumenfeld, Z., & Webber, J. *AIP: A Graph Representation for Learning and Governing Agent Skills* (arXiv:2606.04781), `catrace` Absorbing Markov Engine (`github.com/stephen-mcelhose/catrace`), & Memory-Protected Catchment Filtering  
+**Sources & Frameworks:** Blumenfeld, Z., & Webber, J. *AIP: A Graph Representation for Learning and Governing Agent Skills* ([arXiv:2606.04781](https://arxiv.org/pdf/2606.04781)), `catrace` Absorbing Markov Engine (`github.com/stephen-mcelhose/catrace`), & Memory-Protected Catchment Filtering  
 **Goal:** Evaluate dense matrix size reduction and mathematical fidelity of frequency-based catchment binning across a seeded synthetic batch dataset of 759 inline events generated across 150 agent trial sessions.
 
 > **Evidence Status**

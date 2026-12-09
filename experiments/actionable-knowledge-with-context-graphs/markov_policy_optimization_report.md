@@ -1,7 +1,7 @@
 # Markov Analytical Policy Simulation: Optimizing AIP Agent Skills using catrace Metrics
 
 **Date:** December 8, 2026  
-**Sources & Frameworks:** Blumenfeld, Z., & Webber, J. *AIP: A Graph Representation for Learning and Governing Agent Skills* (arXiv:2606.04781) & `catrace` Finite-State Markov Analysis (`github.com/stephen-mcelhose/catrace`)  
+**Sources & Frameworks:** Blumenfeld, Z., & Webber, J. *AIP: A Graph Representation for Learning and Governing Agent Skills* ([arXiv:2606.04781](https://arxiv.org/pdf/2606.04781)) & `catrace` Finite-State Markov Analysis (`github.com/stephen-mcelhose/catrace`)  
 **Goal:** Demonstrate how absorbing-Markov metrics (MFPT, Fundamental Matrix $N$, Terminal Absorption $B$, and execution-loop branching entropy) provide a fast analytical policy-exploration layer before targeted live LLM benchmark trials.
 
 > **Evidence Status**

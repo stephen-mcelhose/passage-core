@@ -2,7 +2,7 @@
 
 **Date:** December 8, 2026  
 **Sources:**  
-- Blumenfeld, Z., & Webber, J. *AIP: A Graph Representation for Learning and Governing Agent Skills.* arXiv:2606.04781 (SkillsBench: 27 tasks / 135 trials)
+- Blumenfeld, Z., & Webber, J. *AIP: A Graph Representation for Learning and Governing Agent Skills.* [arXiv:2606.04781](https://arxiv.org/pdf/2606.04781) (SkillsBench: 27 tasks / 135 trials)
 - `catrace`: Finite-state Markov models of autonomous-agent networks (`github.com/stephen-mcelhose/catrace`)
 - Actionable Knowledge with Context Graphs (Neo4j / NAMS Architecture)
 
