@@ -119,7 +119,9 @@ func main() {
 	fmt.Println("   CATRACE MARKOV MODELING: AGENT INSTRUCTION PROTOCOL (AIP)     ")
 	fmt.Println("=================================================================")
 
-	// 1. Benchmark Empirical Parameters (135 total trials across 27 tasks)
+	// 1. Benchmark Empirical Parameters (135 total trials across 27 tasks; arXiv:2606.04781)
+	// Note: 79/135 (58.5%) and 95/135 (70.4%) are non-zero reward rates (reward > 0, incl. partial credit);
+	// the paper's strict pass rate (reward == 1.0) is 72/135 (53.3%) Human vs 91/135 (67.4%) AIP.
 	humanModel, err := NewAIPBenchmarkModel("Human-Curated Prose Baseline", 27.7, 79.0/135.0, 43.0/135.0, 13.0/135.0)
 	if err != nil {
 		log.Fatalf("Error constructing human model: %v", err)
