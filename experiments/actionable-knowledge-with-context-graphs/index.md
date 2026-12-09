@@ -32,5 +32,5 @@ This experiment bundle is organized into **3 sub-experiments**, a cross-cutting 
 | ------- | ---- | ----------- |
 | [Agent Review & Proposed Adjustments](./agent-review-and-proposed-adjustments.md) | review | Systems synthesis, discrete-time `catrace.Kernel.Trace` formalism, adversarial critique, tiered context-decay remediations, and testable hypotheses. |
 | [Reproduce All Experiments](./runbooks/reproduce-all-experiments.md) | runbook | Step-by-step commands and expected outputs to verify all 6 Python scripts and the Go `catrace` companion. |
-| [Stream Adapter & Telemetry](./runbooks/stream-adapter-and-telemetry.md) | runbook | How to translate native runtime logs into `catrace/stream.Event` via thin boundary adapters and run `Trace` + `AnalyzeAndSuggest`. |
+| [Stream Adapter & Telemetry](./runbooks/stream-adapter-and-telemetry.md) | runbook | How to translate native runtime logs into `catrace/stream.Event` via thin boundary adapters and run `Trace` + `AnalyzeAndSuggest` (`testdata/raw_runtime.jsonl`, `scripts/stream_adapter_demo.go`). |
 | `scripts/knowledge_vs_tool_graph_optimization.py` | script | 200-trial synthetic KG vs TG Monte Carlo comparison (candidate for grounding in `~/repos/markov-oracle` holdout data or archiving). |

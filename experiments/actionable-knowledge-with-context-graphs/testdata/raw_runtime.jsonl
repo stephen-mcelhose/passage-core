@@ -1,0 +1,16 @@
+{"session_id":"s1","kind":"start","outcome":""}
+{"session_id":"s1","kind":"tool_call","outcome":"ok"}
+{"session_id":"s1","kind":"tool_call","outcome":"ok"}
+{"session_id":"s1","kind":"quality_gate","outcome":"pass"}
+{"session_id":"s1","kind":"terminal","outcome":"pass"}
+{"session_id":"s2","kind":"start","outcome":""}
+{"session_id":"s2","kind":"tool_call","outcome":"ok"}
+{"session_id":"s2","kind":"quality_gate","outcome":"retry"}
+{"session_id":"s2","kind":"tool_call","outcome":"ok"}
+{"session_id":"s2","kind":"quality_gate","outcome":"pass"}
+{"session_id":"s2","kind":"terminal","outcome":"pass"}
+{"session_id":"s3","kind":"start","outcome":""}
+{"session_id":"s3","kind":"tool_call","outcome":"error"}
+{"session_id":"s3","kind":"tool_call","outcome":"ok"}
+{"session_id":"s3","kind":"quality_gate","outcome":"fail"}
+{"session_id":"s3","kind":"terminal","outcome":"fail"}
